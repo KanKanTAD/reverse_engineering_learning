@@ -1,0 +1,184 @@
+网址： https://www.bilibili.com/video/BV1er4y1u7Ya?spm_id_from=333.788.player.switch&vd_source=1ee9f9494670e747851eb5f020081235&p=33
+
+up主： rkvir逆向工程学院
+
+
+我从汇编语言者一章节开始学习
+
+33. 汇编语言环境配置
+
+    1. 打开visual studio , create a new win32 project  
+    2. project name is 'asmtest'
+    3. 应用程序设置，设置为‘空项目’
+    4. 然后工程属性 ->  链接器  -> 高级  -> 入口点  -> 设置为'main'
+    5. 然后工程 -> 右键  ->  生成依赖项  -> 生成自定义  ->  选择'masm'那一项    
+    6. 然后原文件添加一个新建项，C++源文件  ‘entry.asm’
+    7. 的entry.asm 写下如下代码
+```
+.586
+.MODEL FLAT, STDCALL
+includelib user32.lib
+includelib kernel32.lib
+
+ExitProcess PROTO,dwExitCode:DWORD
+MessageBoxA PROTO,hWnd:DWORD,lpText:DWORD,lpCaption:DWORD,uType:DWORD
+
+.data
+Number dword 0
+text db "shellcode",0
+
+.code
+main proc
+	mov eax, 5
+	mov ebx, 6
+	add eax, ebx
+	add eax, Number
+	push 0
+	push offset text
+	push offset text
+	push 0
+	call messageboxA
+	add esp, 16
+	call ExitProcess
+main endp
+
+end main
+```
+
+    8. visual studio 安装扩展  AsmDude2
+    9. 构建项目，运行项目，调试项目
+
+-   汇编我有过基础，先跳过这些吧，要用在回头看 。。。。。。
+
+
+
+重点！
+67.   PE文件结构    
+
+介绍:   windows portable executable,  意味 可移植 可执行的文件，常见后缀exe, dll, ocx, sys, com 都是pe 文件
+
+
+
+PE 文件大致分为5部分
+	1. MS-DOS头
+	2. 标准PE头
+	3. 扩展PE头
+	4. 数据目录
+	5. 节表
+
+68. 读取PE 人MS-DOS 头
+关键结构体:  `PIMAGE_DOS_HEADER`
+例子:
+```cpp
+#include <iostream>
+#include <format>
+#include <fstream>
+#include <filesystem>
+#include <Windows.h>
+
+int main(int argc, char* argv[])
+{
+	std::string filename = R"(C:\Users\86175\Desktop\asmtest.exe)";
+	if (argc > 1) {
+		filename = argv[1];
+	}
+	if (!std::filesystem::exists(filename)) {
+		std::cerr << "File not found: " << filename << std::endl;
+		return 1;
+	}
+	std::ifstream file(filename, std::ios::binary);
+	if (!file.is_open()) {
+		std::cerr << "Failed to open file: " << filename << std::endl;
+		return 1;
+	}
+	const uintmax_t filesize = std::filesystem::file_size(filename);
+	std::string buff(filesize, '\0');
+	buff.resize(file.read(buff.data(), filesize).gcount());
+
+	PIMAGE_DOS_HEADER dosHeader;
+	dosHeader = (PIMAGE_DOS_HEADER)buff.data();
+
+	std::cout << std::format("e_magic: {:#x}\n", dosHeader->e_magic);
+	std::cout << std::format("e_cblp: {:#x}\n", dosHeader->e_cblp);
+	std::cout << std::format("e_cp: {:#x}\n", dosHeader->e_cp);
+	std::cout << std::format("e_crlc: {:#x}\n", dosHeader->e_crlc);
+	std::cout << std::format("e_cparhdr: {:#x}\n", dosHeader->e_cparhdr);
+	std::cout << std::format("e_minalloc: {:#x}\n", dosHeader->e_minalloc);
+	std::cout << std::format("e_maxalloc: {:#x}\n", dosHeader->e_maxalloc);
+	std::cout << std::format("e_ss: {:#x}\n", dosHeader->e_ss);
+	std::cout << std::format("e_sp: {:#x}\n", dosHeader->e_sp);
+	std::cout << std::format("e_csum: {:#x}\n", dosHeader->e_csum);
+	std::cout << std::format("e_ip: {:#x}\n", dosHeader->e_ip);
+	std::cout << std::format("e_cs: {:#x}\n", dosHeader->e_cs);
+	std::cout << std::format("e_lfarlc: {:#x}\n", dosHeader->e_lfarlc);
+
+
+	return 0;
+}
+
+```
+
+69. PE头解析
+关键数据结构: PIMAGE_NT_HEADER,   IMAGE_DOS_HEADER::e_lfanew
+例子:
+```cpp
+#include <iostream>
+#include <format>
+#include <fstream>
+#include <filesystem>
+#include <Windows.h>
+
+int main(int argc, char* argv[])
+{
+	std::string filename = R"(C:\Users\86175\Desktop\asmtest.exe)";
+	if (argc > 1) {
+		filename = argv[1];
+	}
+	if (!std::filesystem::exists(filename)) {
+		std::cerr << "File not found: " << filename << std::endl;
+		return 1;
+	}
+	std::ifstream file(filename, std::ios::binary);
+	if (!file.is_open()) {
+		std::cerr << "Failed to open file: " << filename << std::endl;
+		return 1;
+	}
+	const uintmax_t filesize = std::filesystem::file_size(filename);
+	std::string buff(filesize, '\0');
+	buff.resize(file.read(buff.data(), filesize).gcount());
+
+	PIMAGE_DOS_HEADER dosHeader;
+	dosHeader = (PIMAGE_DOS_HEADER)buff.data();
+
+	std::cout << std::format("e_magic: {:#x}\n", dosHeader->e_magic);
+	std::cout << std::format("e_cblp: {:#x}\n", dosHeader->e_cblp);
+	std::cout << std::format("e_cp: {:#x}\n", dosHeader->e_cp);
+	std::cout << std::format("e_crlc: {:#x}\n", dosHeader->e_crlc);
+	std::cout << std::format("e_cparhdr: {:#x}\n", dosHeader->e_cparhdr);
+	std::cout << std::format("e_minalloc: {:#x}\n", dosHeader->e_minalloc);
+	std::cout << std::format("e_maxalloc: {:#x}\n", dosHeader->e_maxalloc);
+	std::cout << std::format("e_ss: {:#x}\n", dosHeader->e_ss);
+	std::cout << std::format("e_sp: {:#x}\n", dosHeader->e_sp);
+	std::cout << std::format("e_csum: {:#x}\n", dosHeader->e_csum);
+	std::cout << std::format("e_ip: {:#x}\n", dosHeader->e_ip);
+	std::cout << std::format("e_cs: {:#x}\n", dosHeader->e_cs);
+	std::cout << std::format("e_lfanew: {:#x}\n", dosHeader->e_lfanew);
+
+	PIMAGE_NT_HEADERS ntHeaders;
+	ntHeaders = (PIMAGE_NT_HEADERS)(buff.data() + dosHeader->e_lfanew);
+	std::cout << std::format("PE Signature: {:#x}\n", ntHeaders->Signature);
+	std::cout << std::format("Machine: {:#x}\n", ntHeaders->FileHeader.Machine);
+	std::cout << std::format("ImageBase: {:#x}\n", ntHeaders->OptionalHeader.ImageBase);
+
+	return 0;
+}
+
+```
+
+
+
+
+
+
+
+
