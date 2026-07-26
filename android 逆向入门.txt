@@ -1,0 +1,41 @@
+1. 安装frida frida-tools frida-server
+
+    frida 分为server endpoint 与 client endpoint
+    server endpoint 安装到手机上, client endpoint 安装在电脑上
+    
+
+    1.1   电脑端安装frida 
+
+	先要安装python , 地址: www.python.org
+        安装好python后,   `python -m pip install frida frida-tools`
+        安装好frida  frida-tools后，通常在python的主目录
+	python的主目录可以通过一下方式查看:
+        1.1.1 `where python`
+        1.1.2 `python -m pip --version`
+        1.1.3 `pip --version`
+
+       的python 主目录的Scripts 子目录下有` frida.exe frida-ps.exe ....`
+	
+   1.2 手机端安装frida
+     
+    在电脑端安装完firda后，用`firda --version`查看frida版本, 手机端的版本要与电脑端的版本一致
+    查看手机的cpu架构: `adb shell getprop ro.product.cpu.abi`
+    可以得出需要的frida-server 版本， 我的版本是 frida-server-16.7.19-android-x86_64.xz
+    去地址 `https://github.com/frida/frida/releases` 找到那个版本
+    解压出来，然后推送到手机上
+   `adb push frida-server-16.7.19-android-x86_64 /data/local/tmp/frida-server`
+
+   1.3 运行frida-server
+   先要开模拟器,模拟器开root权限与adb远程调试
+   让后用`adb devices`查看是否连接
+   显示 `emulator-5554 device`类似这样的就是已经连接
+   然后
+   ```
+   adb shell
+   su
+   cd /data/local/tmp/
+   setenforce 0
+   chmod 755 ./frida-server
+   ./frida-server
+   ```
+    
