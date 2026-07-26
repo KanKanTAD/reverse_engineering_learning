@@ -32,10 +32,18 @@
    然后
    ```
    adb shell
-   su
+   su了，；。、、、
    cd /data/local/tmp/
    setenforce 0
    chmod 755 ./frida-server
    ./frida-server
    ```
+
+   1.4 的电脑端运行frida-ps
+    ` frida-ps -Ua `
+    如果列举出了所有正在运行的应用，那么就说明frida已经部署成功了.
+
+
+
+
     
