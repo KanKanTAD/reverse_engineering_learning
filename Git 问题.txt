@@ -1,0 +1,9 @@
+# git push 时候报如下错误
+```
+fatal: unable to access 'https://github.com/KanKanTAD/reverse_engineering_learning.git/': schannel: next InitializeSecurityContext failed: CRYPT_E_NO_REVOCATION_CHECK (0x80092012) -          ޷    ֤   Ƿ      
+```
+
+解决方法:
+先关掉ssl验证: ```git config --global http.sslVerify false```
+
+
