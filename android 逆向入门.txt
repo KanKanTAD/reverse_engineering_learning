@@ -44,6 +44,112 @@
     如果列举出了所有正在运行的应用，那么就说明frida已经部署成功了.
 
 
+======================================================
+
+逆向工程师的核心吃饭手艺：
+1. Jadx 分析 Java 逻辑
+2. Ghidra 分析 Native 算法
+3. Frida 在运行时拦截 Java 和 Native 层，篡改内存数据
+
+#1.  Jadx 静态分析Android Application 的方法
+## 1.1 安装Jadx-gui
+## 1.1.2 先安装java,  地址:  https://www.java.com/zh-CN/download/
+## 1.1.3 再安装jadx-gui, 地址: https://github.com/skylot/jadx/releases
+## 1.1.4 用jadx-gui 打开xxx.apk application 安装包可以自动反编译成java代码
+
+#2. Ghidra 静态分析 Native 算法
+## 2.1 安装ghidra, 地址： https://github.com/NationalSecurityAgency/ghidra/releases
+## 2.2 用压缩包打开xxx.apk 文件，找到动态库文件/lib/xxx/xxx.so，解压出来
+## 2.3 用ghidra ， import xxx.so文件,让后点击文件列表的xxx.so,analysis他
+## 2.4 在Symbol Tree 的Exports 节点中找到目标函数，可以看到反编译出来的C++代码
+
+
+#3. 使用Frida 拦截函数，篡改数据
+## 3.1 安装frida, 。。。
+## 3.2 运行frida。。。
+## 3.3 拦截java函数，篡改返回值
+例子:
+```javascript
+// 1. 等待 Java 虚拟机准备就绪
+Java.perform(function() {
+    console.log("[*] Frida 注入成功！正在寻找目标类...");
+
+    // 2. 获取目标类（注意：Kotlin 编译后依然是标准的 Java 类路径）
+    var targetClass = Java.use("com.example.reversetest.MainActivity");
+
+    // 3. 拦截（Hook）checkAdmin 方法
+    targetClass.checkAdmin.implementation = function(pwd) {
+        // 打印传入的参数，让你看看 App 到底在验证什么
+        console.log("[+] 拦截到密码校验！传入的密码是: " + pwd);
+
+        // 【核心魔法】：不管原逻辑是什么，我们直接强制返回 true！
+        console.log("[*] 正在篡改返回值，强制返回 true...");
+        return true; 
+    };
+});
+```
+
+## 3.3 拦截native层函数,篡改返回值
+例子:
+```javascript
+// 1. 查找 Native 函数在内存中的地址
+// 参数1：模块名（带 lib 前缀和 .so 后缀）
+// 参数2：函数名（导出表中的真实名字）
+var nativeFuncAddr = Module.findExportByName("libreverse_test.so", "Java_com_example_myfirstapplication_MainActivity_stringFromJNI");
+
+// 2. 检查是否找到了该函数
+if (nativeFuncAddr !== null) {
+    console.log("[*] 成功找到 Native 函数，内存地址: " + nativeFuncAddr);
+
+    // 3. 拦截这个函数
+    Interceptor.attach(nativeFuncAddr, {
+        // onEnter: 函数执行前触发
+        onEnter: function(args) {
+            console.log("[+] Native 函数被调用！");
+            console.log("    JNIEnv 指针: " + args);
+            console.log("    jobject 指针: " + args);
+        },
+        // onLeave: 函数执行完毕，准备返回时触发
+        onLeave: function(retval) {
+            console.log("[*] 原始返回值指针: " + retval);
+            
+            // 【核心魔法】：把 C++ 返回的字符串，强制替换成我们想要的！
+            var newStr = "Hacked by Frida in Native Layer!";
+            // 获取 JNIEnv 的方法表，调用 NewStringUTF
+            var env = Java.vm.getEnv();
+            var newJString = env.newStringUtf(newStr);
+            
+            // 替换返回值
+            retval.replace(newJString);
+            console.log("[*] 返回值已被篡改！");
+        }
+    });
+} else {
+    console.log("[-] 未找到目标 Native 函数，请检查模块名和函数名是否正确！");
+}
+```
+
+
+=====================================================
+
+脱壳！
+
+android applicationl 加壳技术有三代:
+
+一代壳（整体加密，已淘汰）：把整个 DEX 加密，运行时解密并写到手机硬盘（落盘）。
+脱壳方法：最简单，直接用 Root 权限去 /data/data/包名/ 目录下把解密后的 DEX 文件拉出来就行。
+
+二代壳（不落盘 + 方法体抽取，目前主流）：DEX 只在内存中解密，并且把每个方法的代码“挖空”，运行时再填回去。用 Jadx 打开会发现代码全是空的。
+脱壳方法：内存 Dump（如 Frida 脚本）或主动调用脱壳（如 FART 方案）。
+
+三代壳（VMP 代码虚拟化，最强）：把 Java 字节码翻译成自定义的虚拟机指令，根本不存在标准的 DEX 文件。
+脱壳方法：极难，通常需要逆向它自定义的虚拟机解释器。
+
+
+
+
+
+
 
 
     
