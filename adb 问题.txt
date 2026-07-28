@@ -1,0 +1,25 @@
+### adb查看设备是否连接成功
+```
+adb devices
+```
+
+### adb 查看已经安装了的application
+```
+adb shell pm list packages
+```
+
+### adb 查看已经安装了的第三方程序
+```
+adb shell pm list packages -3
+```
+
+### adb 安装apk
+```
+adb install -r -t xxx.apk
+```
+
+### adb 卸载application
+```
+adb uninstall 包名
+```
+
