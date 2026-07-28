@@ -144,7 +144,17 @@ apktool d xxx.apk -o 目录
 apktool b 目录 -o xxx.apk
 ```
 
-4. 安装到机器上
+4. 生成签名密钥
+```
+keytool -genkey -v -keystore xxx.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mykey
+```
+
+5. 使用 apksigner 对 APK 签名
+```
+pksigner.bat sign --ks xxx.jks --ks-key-alias mykey xxx.apk
+```
+
+6. 安装到机器上
 ```
 adb install -r -t xxx.apk
 ```
