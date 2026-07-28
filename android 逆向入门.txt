@@ -158,6 +158,33 @@ pksigner.bat sign --ks xxx.jks --ks-key-alias mykey xxx.apk
 ```
 adb install -r -t xxx.apk
 ```
+=====================================================
+
+对android 抓包与协议破解
+
+1. 安装charles
+地址： https://www.charlesproxy.com/latest-release/download.do
+破解charles， 博客: https://www.cnblogs.com/neozheng/p/18960535
+charles破解工具: https://www.zzzmode.com/mytools/charles/
+
+2. 给机器设置代理
+```
+adb shell settings put global {host} :{port}
+```
+或者
+```
+到模拟器里面，设置 》 网络和互联网  》 WLAN 》 选择一个连接设置手动代理
+
+```
+
+3. 安装证书
+charles -> Help ->SSL Proxying -> Save Charles Root Certificate ,保存证书到本地，让后adb push 到手机。
+在手机中 ， 设置 》 安全性与位置 》 加密与凭证 》 从SD卡安装
+
+
+
+
+
 
 =====================================================
 

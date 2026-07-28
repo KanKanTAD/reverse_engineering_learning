@@ -23,3 +23,24 @@ adb install -r -t xxx.apk
 adb uninstall 包名
 ```
 
+### adb 发送文件到机器上
+```
+adb push 电脑端文件   手机端目录
+```
+
+### adb 查看全局代理
+```
+adb shell settings get global http_proxy
+```
+
+### adb 取消全局代理
+```
+adb shell settings put global http_proxy :0
+```
+
+### adb 设置全局代理
+```
+adb shell settings put global {host} :{port}
+```
+
+
