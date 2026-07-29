@@ -187,7 +187,7 @@ charles破解工具: https://www.zzzmode.com/mytools/charles/
 
 2. 给机器设置代理
 ```
-adb shell settings put global {host} :{port}
+adb shell settings put global http_proxy {host}:{port}
 ```
 或者
 ```
@@ -196,8 +196,24 @@ adb shell settings put global {host} :{port}
 ```
 
 3. 安装证书
-charles -> Help ->SSL Proxying -> Save Charles Root Certificate ,保存证书到本地，让后adb push 到手机。
-在手机中 ， 设置 》 安全性与位置 》 加密与凭证 》 从SD卡安装
+先给电脑安装证书:
+	charles -> Help -> SSL proxying -> Install Charles Root Certificate
+	然后会弹出安装证书的界面
+       点击 安装证书 -> 下一步 -> 将所有证书都放入下列存储 -> 浏览 -> 受信任的根证书颁发机构 
+
+然后给手机端安装证书:
+	charles -> Help ->SSL Proxying -> Save Charles Root Certificate ,保存证书到本地，让后adb push 到手机。
+	在手机中 ， 设置 》 安全性与位置 》 加密与凭证 》 从SD卡安装
+
+3.0 用模拟器浏览器下载证书:
+	charles -> Help -> SSL Proxying -> Install Charles Root Certificat on a mobile devices or remote browser
+
+3.1 用模拟器浏览器访问http://chls.pro/ssl 报错net::ERR_EMPTY_RESPONSE,  
+	解决： 改用 http://{host}:{port}/ssl 
+3.2 用模拟器浏览器访问http://{host}:{port}/ssl  报错 Charles Error Report: Failure - Address already in use: getsockopt
+	解决: Windows上端口被占用,换端口
+3.3 用模拟器浏览器访问http://{host}:{port}/ssl  报错 No buffer space available(maximum connections reached?): connect
+	解决: tcp 缓冲区用
 
 
 
