@@ -129,6 +129,24 @@ if (nativeFuncAddr !== null) {
 }
 ```
 
+
+=====================================================
+frida gadget   Hook 方式
+frida-server vs  frida-gadget
+
+frida-server:
+	独立守护进程，root 权限跑
+	server 通过 ptrace/dlopen 把 agent 塞进目标进程
+	进程列表能看到 frida-server，容易被反作弊扫
+	能挂整个系统的任意进程
+
+frida-gadget:
+	共享库，随目标进程加载
+	本身就是被加载的那个库
+	只是目标进程里多一个 so/dylib，可改名躲特征
+	只管自己所在的这一个进程
+	不需要Root
+
 =====================================================
 篡改apk 后重新打包安装到机器上
 
