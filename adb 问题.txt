@@ -40,7 +40,7 @@ adb shell settings put global http_proxy :0
 
 ### adb 设置全局代理
 ```
-adb shell settings put global {host} :{port}
+adb shell settings put global http_proxy {host}:{port}
 ```
 
 
