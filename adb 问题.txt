@@ -43,4 +43,7 @@ adb shell settings put global http_proxy :0
 adb shell settings put global http_proxy {host}:{port}
 ```
 
-
+### aapt 查看apk 版本号
+```
+aapt dump badging xxx.apk | findstr "version"
+```

@@ -89,6 +89,65 @@ Java.perform(function() {
 });
 ```
 
+
+3.* Frida-Gadget 在运行时拦截 Java 和 Native 层，篡改内存数据
+#3.*:
+## 1: 下载Frida-Gadget
+地址： https://github.com/frida/frida/releases?page=9#release-16.7.19
+找到 frida-gadget-android-x86_64.so.xz 下载
+
+## 2： 解包
+`apktool d xxx.apk -o xxx`
+
+## 3: 植入gadget so库
+`copy frida-gadget-android-x86_64.so xxx\lib\x86_64\libfrida-gadget.so`
+
+## 4: 修改AndroidManifest.xml
+在 <application> 那一个节点里面加入
+`android:debuggable="true"`  
+`android:extractNativeLibs="true"`
+
+## 5: 插入loadLibrary, 把frida-gadget.so 在App启动时加载
+从AndroidManifest.xm 的<application> 节点 找到 android:name的值
+如果AndroidManifest.xm 的<application> 节点 没有 android:name那个属性就去找入口 Activity里 <activity> 带 <intent-filter> 里 android.intent.action.MAIN 的那个。
+
+反正找到载入点，然后：
+```
+    const-string v0, "frida-gadget"
+    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+```
+
+
+## 6: 创建秘钥
+`keytool -genkey -v -keystore my-release-key.keystore -alias myalias -keyalg RSA -keysize 2048 -validity 10000`
+
+## 7: 包签名
+`apksigner sign --ks my-release-key.keystore --ks-key-alias myalias --out target_gadget_signed.apk target_gadget.apk`
+
+## 8: zipalign 对齐（保险起见）
+`zipalign -p 4 target_gadget_signed.apk target_gadget_final.apk`
+
+## 9: 安装到模拟器
+`adb install -r -t target_gadget_signed.apk`
+
+## 10: 验证
+`frida-ps -Ua`
+我安装进去的包名就算成功了
+
+## 11: 写个测试脚本
+```javascript
+// test_gadget.js
+Java.perform(function () {
+    console.log("[*] Gadget connected! App is: " + Java.use("android.app.ActivityThread").currentApplication().getPackageName());
+});
+```
+连接:
+```
+frida -U -n Gadget -l test_gadget.js
+```
+
+
+
 ## 3.3 拦截native层函数,篡改返回值
 例子:
 ```javascript
