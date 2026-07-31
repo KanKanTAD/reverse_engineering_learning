@@ -228,7 +228,7 @@ keytool -genkey -v -keystore xxx.jks -keyalg RSA -keysize 2048 -validity 10000 -
 
 5. 使用 apksigner 对 APK 签名
 ```
-pksigner.bat sign --ks xxx.jks --ks-key-alias mykey xxx.apk
+apksigner.bat sign --ks xxx.jks --ks-key-alias mykey xxx.apk
 ```
 
 6. 安装到机器上
@@ -274,6 +274,12 @@ adb shell settings put global http_proxy {host}:{port}
 3.3 用模拟器浏览器访问http://{host}:{port}/ssl  报错 No buffer space available(maximum connections reached?): connect
 	解决: tcp 缓冲区用
 
+
+
+======================================================
+### android application 可能启动的时候会检查版本好，以致于一直卡在更新页面没办法继续
+application version 一般记录在AndroidManifest.xml里面
+比如:
 
 
 
