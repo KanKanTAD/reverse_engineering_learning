@@ -1,0 +1,26 @@
+## 安装工具:
+### x64dbg
+地址: https://github.com/x64dbg/x64dbg/releases
+
+### IDA pro 破解版本
+上网搜
+
+### WinDbg
+在Microsoft Store里面搜
+
+
+## ida pro 调试Qt C++ 程序(无壳或已脱壳)
+### 1. 快速找到QApplication的调用处?
+方法 1:
+   first: 先打开imports 窗口,   View->Open subviews ->Imports
+   second: 搜索QAplication: Ctrl+F ，  输入QApplication 可以看到有两个QApplication构造函数
+   third: 双击想找的那个,跳转到反编译窗口,在符号下右键-> Jump to xref to oprand ... , 弹出一个窗口，分别选择看看
+方法 2： 
+   first: 先打开Strings 窗口， View -> Open subviews -> Strings,  或者shift + F12
+   second: Ctrl+F 搜索 QApplication, 可以看到 ?exec@QApplication@@ 之类的， 
+   third: 双击到反编译窗口， 然后Jump to xref to oprand...,   或者先中符号按键盘x。
+
+### 2. 如何找到一个PushButton 的设置过程?
+     方法 1:  打开imports窗口找QPushButton
+     方法 2: 打开imports窗口找connect
+
