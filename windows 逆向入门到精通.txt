@@ -33,7 +33,7 @@
 ## x64dbg + IDA pro 内存与文件  位置定位问
 ### 1. 在已知IDA pro 中已知main.exe 的ImageBase=140000000 ;  Section 1. (virtual address 00001000)
             也可以在PE查看器中看到，ImageBase与.text 节的VirtualAddress
-         2. 又在x64dbg 中看到main.exe 模块的首地址是7ff781151000
+         2. 又在x64dbg 中看到main.exe 模块的首地址是7ff781151000, !(要注意有一个节对齐与virtual address, 不要算成7ff781150000)
 	
 	3. 从ida pro 查到的函数地址为x, 映射为x64dbg的地址y为   y = 7ff781151000 + (x - ImageBase - VirtualAddress);
         4. 从x64dbg 看到的函数地址为y,映射为ida pro 的地址x为  x = ImageBase + VirtualAddress + (y - 7ff781151000);
