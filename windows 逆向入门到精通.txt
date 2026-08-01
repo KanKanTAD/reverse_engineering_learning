@@ -30,6 +30,15 @@
      方法 1:  打开imports窗口找QPushButton
      方法 2: 打开imports窗口找connect
 
+## x64dbg + IDA pro 内存与文件  位置定位问
+### 1. 在已知IDA pro 中已知main.exe 的ImageBase=140000000 ;  Section 1. (virtual address 00001000)
+            也可以在PE查看器中看到，ImageBase与.text 节的VirtualAddress
+         2. 又在x64dbg 中看到main.exe 模块的首地址是7ff781151000
+	
+	3. 从ida pro 查到的函数地址为x, 映射为x64dbg的地址y为   y = 7ff781151000 + (x - ImageBase - VirtualAddress);
+        4. 从x64dbg 看到的函数地址为y,映射为ida pro 的地址x为  x = ImageBase + VirtualAddress + (y - 7ff781151000);
+
+
 ## x64dbg + IDA pro 逆向 https://crackmes.one/crackme/671f212f9b533b4c22bd1edd 经验
 ### 1. 用IDA pro 反编译看一眼,左边Function name窗口有一个main函数，直接跳过去
 ### 2. 在main的开始部分直接看到
@@ -53,3 +62,10 @@ mov     qword ptr [rbp+password], rax
 可以看到`Address: .text:000000000040159C`,  好了,veryeasycrackme.40159C这个函数就是CheckDebug;
 ### 12.  在x64dbg中选中`call veryeasycrackme.40159C`; 右键-》二进制-》用NOP填充; 或Ctrl+9;  如果想恢复就右键-》恢复选区;这下可以跳过这个CheckDebug了
 ### 13. 一直跟进可以看到YourPass才是正确的密码。
+
+## x64dbg + IDA pro 逆向 https://crackmes.one/crackme/699b27efc1756e2381cffa4d 经验
+### 1. 用IDA pro 反编译看一眼,左边Function name窗口有一个main函数，直接跳过去
+### 2. 马上发现main下面有一段`lea     r9, aPasswordCheck ; "Password Check"`
+### 3. 用x64dbg 打开main.exe, 先运行到mainCRTStartup也就是(Pointer Of Enter)
+### 4. Alt+E 打开符号窗口,选择main.exe模块, 然后在CPU窗口shift+D 去搜索字符串'Password Check',马上定位到main
+### 5. 在ida里面继续阅读反编译代码，找到button 的回调函数_Z13checkPasswordP9Fl_WidgetPv,
