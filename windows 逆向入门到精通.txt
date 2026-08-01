@@ -9,6 +9,12 @@
 在Microsoft Store里面搜
 
 
+## x64dbg 调试windows 应用程序
+
+### 1. 快速找到内存中未加密的字符串
+方法： 在CPU窗口，右键-》搜索-》当前模块-》字符串 ;  或者shift + D
+
+
 ## ida pro 调试Qt C++ 程序(无壳或已脱壳)
 ### 1. 快速找到QApplication的调用处?
 方法 1:
@@ -24,3 +30,26 @@
      方法 1:  打开imports窗口找QPushButton
      方法 2: 打开imports窗口找connect
 
+## x64dbg + IDA pro 逆向 https://crackmes.one/crackme/671f212f9b533b4c22bd1edd 经验
+### 1. 用IDA pro 反编译看一眼,左边Function name窗口有一个main函数，直接跳过去
+### 2. 在main的开始部分直接看到
+```asm
+mov     rax, 7373615072756F59h
+mov     qword ptr [rbp+password], rax
+```
+就知道，给password字符串设了常量
+### 3. 向后面代码阅读中发现了CheckDebug函数，这是一个反调试函数
+### 4. 再向后可以了解到如果密码正确会输出: Sua senha esta correta
+                                         如果密码错误会输出: Sua senha esta errada
+### 5. 这中途中使用C API有: memcmp, strcspn, 
+### 6. 用x64dbg 打开VeryEasyCrackme.exe
+### 7. 在‘符号’窗口，选择veryeasycrackme.exe 模块跳过去
+### 8. 在 ‘cpu’窗口，直接右键-》 搜索-》当前模块-》常量; 搜索7373615072756F59
+### 9. 马上跳到main函数下面了,在那个设置常量的指令处设断点，然后慢慢f9运行到断点处.
+### 10. f8 运行到`mov qword ptr ss:[rbp-1A],rax`处,在下方窗口，右键-》内存跳转到-》地址,
+内存窗口区域,右键-》16进制-》ASCII; 马上可以看到一串字符"YourPass",这就是password字符串的内容，密码大概率就是这个!
+### 11. 后面可以继续跟进,找到`call veryeasycrackme.40159C`这里，可以看看ida pro里面
+在ida pro里面, View->Open subviews->Address Details; 在Function name 窗口里面双击CheckDebug这个函数，然后观察Address Details窗口,
+可以看到`Address: .text:000000000040159C`,  好了,veryeasycrackme.40159C这个函数就是CheckDebug;
+### 12.  在x64dbg中选中`call veryeasycrackme.40159C`; 右键-》二进制-》用NOP填充; 或Ctrl+9;  如果想恢复就右键-》恢复选区;这下可以跳过这个CheckDebug了
+### 13. 一直跟进可以看到YourPass才是正确的密码。
