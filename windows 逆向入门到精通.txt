@@ -68,4 +68,7 @@ mov     qword ptr [rbp+password], rax
 ### 2. 马上发现main下面有一段`lea     r9, aPasswordCheck ; "Password Check"`
 ### 3. 用x64dbg 打开main.exe, 先运行到mainCRTStartup也就是(Pointer Of Enter)
 ### 4. Alt+E 打开符号窗口,选择main.exe模块, 然后在CPU窗口shift+D 去搜索字符串'Password Check',马上定位到main
-### 5. 在ida里面继续阅读反编译代码，找到button 的回调函数_Z13checkPasswordP9Fl_WidgetPv,
+### 5. 在ida里面继续阅读反编译代码，找到button 的回调函数_Z13checkPasswordP9Fl_WidgetPv,计算地址转到x64dbg中下断点
+### 6. 通过步进跟踪可以知道其算法大概为,把输入字符串的sha256 与 内存中的密码hash作对比
+### 7. 通过的方法很多，我选择改变内存中的hash值来过密码检查.
+
