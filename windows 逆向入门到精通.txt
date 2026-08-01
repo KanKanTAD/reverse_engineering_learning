@@ -30,6 +30,10 @@
      方法 1:  打开imports窗口找QPushButton
      方法 2: 打开imports窗口找connect
 
+### 3. 如何定位到一个qpushbutton，click对应的槽函数？
+	方法 1: 去找QMainWindows::qt_metaCall,在metacall处下断点，点击qpushbutton，x64dbg 中断到metacall,跟踪进去，一直找到类似switch的地方，回调了到main.exe 处基本上就槽函数了.
+			在ida pro 中找到函数体后，f5 可以看到函数的伪C代码.
+
 ## x64dbg + IDA pro 内存与文件  位置定位问
 ### 1. 在已知IDA pro 中已知main.exe 的ImageBase=140000000 ;  Section 1. (virtual address 00001000)
             也可以在PE查看器中看到，ImageBase与.text 节的VirtualAddress
