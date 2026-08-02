@@ -76,3 +76,48 @@ mov     qword ptr [rbp+password], rax
 ### 6. 通过步进跟踪可以知道其算法大概为,把输入字符串的sha256 与 内存中的密码hash作对比
 ### 7. 通过的方法很多，我选择改变内存中的hash值来过密码检查.
 
+
+## x64dbg + IDA pro 逆向 https://crackmes.one/crackme/681915182ae39f1e983fd820 （UltraSecure）经验
+### 方法1 （爆破!) : 
+#### 1. 在ida pro 的function name窗口找到了main函数， 
+#### 2. 再f5 转到pseudocode窗口看伪C代码，发现有一个while(1) 主循环
+#### 3. 在主循环中发现
+```
+sub_140003850(v5, (__int64)Block);
+    ++v6;
+    sub_140001590(&v21);
+    v19[0] = v21 >= 0x7FFFFFFF88CA6BFFLL ? 0x7FFFFFFFFFFFFFFFLL : v21 + 2000000000;
+    sub_140004B80(v19);
+    if ( sub_140003120((__int64)v37, (__int64)Block) ) 
+	break;
+```
+通过大致的分析，sub_140001590是输入密码的函数,输入的密码存入Block中
+sub_140003120是校验密码的地方，校验成功就传跳出循环
+#### 4. 选中 if ( sub_140003120((__int64)v37, (__int64)Block) ) 那一行，按Tab跳转到IDA View界面,记录下代码地址，换算后转到x64dbg中
+#### 5. 在x64dbg 中跳转目标地址,找到`jnz 0x00007FF644D73C19`那一行，按下Space 改为`jmp 0x00007FF644D73C19`，记得剩余字节以Nop填充.
+#### 6. 运行程序，随意输入，直接通过校验.
+#### 7. 生成爆破后的应用程序:  x64dbg 里面 文件-》补丁。。。; 或Ctrl+p;或CPU界面右键-》补丁;  全选后点击‘修补文件’，保存为UltraSecure_patched.exe，爆破完成!
+
+### 方法2 （理解校验算法，计算出密码): 略过
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
