@@ -1,25 +1,77 @@
-# 1. 安装BurpSuite
-## 1. powershell
+# 1. 安装工具
+## 1. 安装BurpSuite
+### 1. powershell
 ```
 winget install --id PortSwigger.BurpSuite.Community --exact --source winget
 ```
 
-## 2. PortSwigger官网
-
+### 2. PortSwigger官网
 http://www.portswigger.cn
+
+
+## 2. 安装 wsl kali linux
+## 3. 安装docker
+```
+sudo apt install docker.io
+```
+docker 镜像记录 2026/08/03 23:00:00
+"https://docker.1ms.run",
+"https://dockerproxy.net",
+"https://proxy.vvvv.ee",
+"https://dockerproxy.link"
+
+
+遇到问题:
+```
+Error: Failed to fetch http://mirrors.neusoft.edu.cn/kali/pool/main/n/needrestart/needrestart_3.11-1_all.deb  Cannot initiate the connection to mirrors.neusoft.edu.cn:80 (2001:da8:a807::25). - connect (101: Network is unreachable)
+Error: Unable to fetch some archives, maybe run apt update or try with --fix-missing?
+```
+解决方法:
+```
+sudo apt -o Acquire::ForceIPv4=true update
+sudo apt -o Acquire::ForceIPv4=true install docker.io
+```
+
+
+
+
 
 
 # 2. 找靶场
 ## 1. pikachu
 ```
+# sudo docker pull 8023/pikachu-expect:latest
 docker run -d -p 8080:80 8023/pikachu-expect:latest
 ```
 
 ## 2. DVWA
 ```
+sudo docker pull vulnerables/web-dvwa
 docker run -d -p 8080:80 vulnerables/web-dvwa
-
 ```
+遇到问题:
+```
+Error response from daemon: Get "https://registry-1.docker.io/v2/": net/http: request canceled while waiting for connection (Client.Timeout exceeded while awaiting headers)
+```
+*解决方法：
+这是docker源的问题，换源就好了
+重写/etc/docker/daemon.json为
+```
+{
+  "registry-mirrors": [
+    "https://docker.m.daocloud.io",
+    "https://hub-mirror.c.163.com",
+    "https://mirror.baidubce.com"
+  ]
+}
+```
+然后命令：
+```
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+
+
 
 ## 3. PortSwigger Web Security Academy
 
