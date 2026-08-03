@@ -1,0 +1,45 @@
+# 1. 安装BurpSuite
+## 1. powershell
+```
+winget install --id PortSwigger.BurpSuite.Community --exact --source winget
+```
+
+## 2. PortSwigger官网
+
+http://www.portswigger.cn
+
+
+# 2. 找靶场
+## 1. pikachu
+```
+docker run -d -p 8080:80 8023/pikachu-expect:latest
+```
+
+## 2. DVWA
+```
+docker run -d -p 8080:80 vulnerables/web-dvwa
+
+```
+
+## 3. PortSwigger Web Security Academy
+
+url:   https://portswigger.net/web-security/
+
+## 4. 墨者学院：https://www.mozhe.cn/bug（中文漏洞练习）
+## 5. BUUCTF：https://buuoj.cn（CTF 综合训练）
+## 6. 封神台：https://hack.zkaq.cn/battle（国内白帽实战靶场）
+
+
+## 3.  漏洞报告写法
+验证成功后，别自己憋报告，直接把下面这段话发给 AI（DeepSeek/Kimi/Claude 都行）：
+deepseek:  https://chat.deepseek.com/
+
+```
+Prompt：
+你是资深白帽子，帮我写一份 SRC 漏洞报告。
+漏洞类型：Swagger 未授权访问。
+漏洞 URL：[这里粘贴你发现的URL]
+复现步骤：访问该 URL 即可查看所有 API 接口文档，删除 Cookie 后仍能访问。
+请按以下格式输出：漏洞标题、漏洞详情、复现步骤、修复建议。语言专业简洁。
+```
+
