@@ -225,5 +225,16 @@ Medium 级别的防御逻辑不再是简单的“黑名单”，而是使用了�
 例如:
 Content-Security-Policy: default-src 'self'; script-src 'self'; img-src 'self';
 
+=====================================================================
+文件上传漏洞 (File Upload)
 
+# 
+一句话木马 (Webshell)
+黑白名单绕过大法
+中国菜刀与蚁剑 (Hack Tools 实战)
 
+## caidao (传统的“中国菜刀”已淘汰)
+url: https://github.com/NSA-ksh/caidao-official-version
+
+## AntSword（蚁剑）
+url: https://github.com/AntSwordProject/AntSword-Loader/releases
