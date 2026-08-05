@@ -5,6 +5,13 @@
 winget install --id PortSwigger.BurpSuite.Community --exact --source winget
 ```
 
+### 2. BurpSuite 插件 - lazyCSRF
+用于CSRF攻击的 (Cross-site Request Forgery)
+地址: https://github.com/tkmru/lazyCSRF/releases
+安装方法:
+BurpSuite 界面-> Extensions 栏目 -> Add 按钮 -> 添加lazyCSRF.jar 包
+
+
 ### 2. PortSwigger官网
 http://www.portswigger.cn
 
