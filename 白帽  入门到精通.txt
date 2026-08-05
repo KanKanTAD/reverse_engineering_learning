@@ -215,5 +215,15 @@ Medium 级别的防御逻辑不再是简单的“黑名单”，而是使用了�
 ## 4. 利用 body 标签 (事件触发)
 利用页面加载完毕时触发的事件。
 
-5. 伪协议 (Data URI)
+## 5. 伪协议 (Data URI)
 将 JS 代码作为 URL 协议嵌入，常用于 <a> 或 <iframe> 标签。
+
+
+## 6. 浏览器对抗 XSS
+使用CSP(Content-Security-Policy)
+就是在浏览器中加入头: Content-Security-Policy
+例如:
+Content-Security-Policy: default-src 'self'; script-src 'self'; img-src 'self';
+
+
+
