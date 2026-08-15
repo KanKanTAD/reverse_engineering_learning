@@ -253,6 +253,11 @@ adb shell settings put global http_proxy {host}:{port}
 到模拟器里面，设置 》 网络和互联网  》 WLAN 》 选择一个连接设置手动代理
 
 ```
+或者使用VPN设置代理
+```
+https://github.com/postern-overwal/postern-stuff
+https://github.com/PeterCxy/SocksDroid
+```
 
 3. 安装证书
 先给电脑安装证书:
