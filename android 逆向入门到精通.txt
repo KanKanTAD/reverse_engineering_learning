@@ -267,6 +267,8 @@ adb shell settings put global http_proxy {host}:{port}
 3.0 用模拟器浏览器下载证书:
 	charles -> Help -> SSL Proxying -> Install Charles Root Certificat on a mobile devices or remote browser
 
+	chls.pro/ssl 这个链接失效可以换用 ssl.charles
+
 3.1 用模拟器浏览器访问http://chls.pro/ssl 报错net::ERR_EMPTY_RESPONSE,  
 	解决： 改用 http://{host}:{port}/ssl 
 3.2 用模拟器浏览器访问http://{host}:{port}/ssl  报错 Charles Error Report: Failure - Address already in use: getsockopt
