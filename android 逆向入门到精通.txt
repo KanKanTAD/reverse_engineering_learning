@@ -274,6 +274,10 @@ adb shell settings put global http_proxy {host}:{port}
 3.3 用模拟器浏览器访问http://{host}:{port}/ssl  报错 No buffer space available(maximum connections reached?): connect
 	解决: tcp 缓冲区用
 
+3.* 安装证书
+`/data/misc/user/0/cacerts-added/   >> /system/etc/security/cacerts/`
+
+安卓7以后，需要系统证书，用户证书没有用，需要从/data/misc/user/0/cacerts-added/目录下把证书移动到/system/etc/security/cacerts/目录下!!
 
 
 ======================================================
