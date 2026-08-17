@@ -1,0 +1,15 @@
+<h1>hello</h1>
+
+<script>
+
+function do_check() {
+	(function(){}["constructor"]("debugger")());
+	do_check(++arguments[0]);
+}
+
+setInterval(() => {
+//do_check()
+}, 1000);
+
+
+</script>

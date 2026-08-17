@@ -1,0 +1,29 @@
+#1.  Ani-Debugger 反调试
+
+## 无限debugger 1
+```javascript
+
+	function doCheck() {
+		debugger
+	}
+	setInterval(()=>{doCheck();},1000);
+	
+```
+
+## 无限debugger 2
+```javascript
+
+function doCheck() {
+	(function(){}.constructor("debugger")())
+	doCheck(++arguments[0]);
+}
+
+setInterval(()=>{doCheck();},1000);
+
+```
+
+## 通过无限debugger 4种普通方式
+### 1 条件断点false
+### 2 一律不在此处暂停
+### 3 setInterval Hook或替换
+### 4 文件替换

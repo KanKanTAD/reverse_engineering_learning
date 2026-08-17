@@ -1,0 +1,6 @@
+var struct_info = {
+    name: "kankan"
+    ,age: 18
+}
+
+console.log(struct_info.name);
