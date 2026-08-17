@@ -26,4 +26,15 @@ setInterval(()=>{doCheck();},1000);
 ### 1 条件断点false
 ### 2 一律不在此处暂停
 ### 3 setInterval Hook或替换
-### 4 文件替换
+### 4 constructor Hook或替换
+
+```javascript
+
+__myConstructor = Function.prototype.constructor;
+Function.prototype.constructor=function(p) {
+	if (String(p).indexOf('debugger')!==-1){ return __myConstructor(''); }
+	else { return __myConstructor(p); }
+}
+
+```
+### 5 文件替换
