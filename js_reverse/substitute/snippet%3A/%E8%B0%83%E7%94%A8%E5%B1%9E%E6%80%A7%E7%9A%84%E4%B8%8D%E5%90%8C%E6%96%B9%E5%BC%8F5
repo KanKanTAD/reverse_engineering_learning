@@ -1,6 +1,0 @@
-x = {
-    name: "kankan"
-    ,age: 18
-}
-
-console.log(x.name);

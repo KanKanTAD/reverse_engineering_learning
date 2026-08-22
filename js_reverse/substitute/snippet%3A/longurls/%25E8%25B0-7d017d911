@@ -1,7 +1,0 @@
-let stu_info = {
-    name: "kankan"
-    ,age: 18
-}
-
-console.log(stu_info.name);
-console.log(stu_info['name'])

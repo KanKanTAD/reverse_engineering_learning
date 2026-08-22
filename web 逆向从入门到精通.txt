@@ -38,3 +38,160 @@ Function.prototype.constructor=function(p) {
 
 ```
 ### 5 文件替换
+
+
+# 2.  javascript Hook技术
+
+## 1. Object.defineProperty
+
+Object.defineProperty 可以给一个对象的属性设置setter 与 getter
+这可以用于hook到一个对象属性赋值与取值操作,同时此对象的属性会变成一种Property对象
+
+例子:
+```javascript
+stu_info = {
+    name: 'kaka',
+    age: 18
+};
+
+
+var stu_name = stu_info.name;
+Object.defineProperty(stu_info, 'name', {
+    get: function() {
+        console.error(`return stu_info.name is ${stu_info.name}`);
+        return stu_name;
+    },
+    set: function(val) {
+        console.error(`stu_info.name set by ${val}`);
+        stu_name = val;
+        return stu_name;
+    }
+});
+
+```
+
+
+## 2.  XHR 异步请求Hook
+
+参考网址: https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest
+
+### XMLHttpRequest.open 初始化一个请求
+原型:
+XMLHttpRequest.open(method,url,async)
+
+### XMLHttpRequest.send 发起请求
+原型:
+XMLHttpRequest.send(body)
+
+### XMLHttpRequest.setRequesetHeader 设置请求头
+原型:
+XMLHttpRequestsetRequestHeader(header, value)
+
+
+## 3. 代码混淆
+
+### 1. javascript 中调用函数的几种方式
+```javascript
+function test_fun(){
+	console.log(arguments)
+}
+```
+
+#### 1. 直接
+```
+test_fun();
+```
+
+#### 2. 逗号表达式
+```
+(0,test_fun)()
+(0,obj.test_fun)() // 这个obj 解绑了，test_fun的this应用到全部对象去了
+```
+
+#### 4. call
+```
+test_fun.call(null);
+test_fun.call(null,...arguments);
+```
+
+#### 5. apply
+```
+test_fun.apply(null);
+test_fun.apply(null,[...arguments]);
+```
+
+=======================================================================
+
+# 3 加密与解密
+
+## MD5 与 shaX 
+信息摘要算法(message digest alogrithm)
+
+特征:   
+1. 固定32位 或 16位
+2. [0-9a-zA-Z]{16} | [0-9a-zA-Z]{32}
+3. md5(明文) -固定映射-> 密文
+4. 不可逆   md5^-1(密文) !-> 明文
+5. md5 编码大概率是唯一的，但已经在数学上证明md5编码可碰撞
+
+### sha1
+feature:
+1.  fixed length of 40 characters
+...
+
+### sha224
+feature:
+1. fixed length of 56 characters
+...
+
+### sha256
+feature:
+1. fixed length of 64 characters
+...
+
+### sha384
+feature:
+1. fixed length of 96 characters
+...
+
+### sha 512
+feature:
+1. fixed length of 128 characters
+
+
+## HMAC
+散列消息认证码
+feature:
+1. hmac(bytesOfKey,bytesOfMsg,digestMod) -> encryptedMsg;    the digestMod maybe 'md5,sha1,sha224 ...'
+2. the length of encryptedMsg same to the length of digest output
+
+
+## 简单的逆向网页加密算法
+1. 通过调试取到密文
+2. 观察密文的长度与字符组成,比如像[0-9a-zA-Z]{32},  这就可能是一个md5 digest的结果
+3. 然后可以关键字查询，hook, 堆栈查找, 来找到加密算法的位置
+-- 1. 关键字查询:
+	  比如密文在code字段
+	  可以查找 "code=", "code:"这种赋值操作关键字
+	  还可以找code字段的上下文来查找，如何相临的字段名
+	  
+   2. 查找堆栈，在network tab 里面，找到相关请求的'启动器', 找到send / fetch 位置
+		然后在堆栈上下文追溯传入参数的生成位置
+		如果堆栈太长怎么办? 就二分法！！
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

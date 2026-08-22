@@ -1,2 +1,0 @@
-window.__mySetInterval = window.setInterval;
-window.setInterval = function(){};
